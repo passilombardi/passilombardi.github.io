@@ -123,9 +123,24 @@ function problemiPerGiocare(){
   if (modo() === 'allenatore' && S.esonerato) return [{ t: S.dimesso ? 'Ti sei dimesso: scegli la nuova squadra' : 'Sei stato esonerato: scegli la nuova squadra', vai: 'club', sub: 'panchina' }];
   const sani = S.rosa.filter(disponibile);
   if (!S.staff.all) pr.push({ t: 'Ingaggia un allenatore', vai: 'mercato', sub: 'staff' });
-  if (sani.length < 11) pr.push({ t: `Ti servono almeno 11 giocatori disponibili (ne hai ${sani.length})`, vai: 'mercato', sub: 'cerca' });
-  if (!sani.some((p) => p.r === 'P')) pr.push({ t: 'Ti serve un portiere', vai: 'mercato', sub: 'cerca', ruolo: 'P' });
+  if (sani.length < 11) pr.push({ t: `Ti servono almeno 11 giocatori disponibili (ne hai ${sani.length})`, vai: 'mercato', sub: 'cerca', rinforzi: S.rosa.length > 0 });
+  if (!sani.some((p) => p.r === 'P')) pr.push({ t: 'Ti serve un portiere', vai: 'mercato', sub: 'cerca', ruolo: 'P', rinforzi: S.rosa.length > 0 });
   return pr;
+}
+
+// Rinforzi dalla Primavera: quando mancano giocatori (infortuni, squalifiche, contratti finiti)
+// arrivano gratis dei ragazzi giovani, così la partita non resta mai bloccata.
+function rinforzi(){
+  const sani = () => S.rosa.filter(disponibile);
+  const presi = [];
+  const prendi = (r) => { const p = nuovoGiocatore(S.tier, { ruolo: r, bonus: -5, spread: 3, eta: ri(17, 19) }); p.num = numeroLibero(r); p.contr = 1; p.stip = Math.round(p.stip / 3); p.primavera = true; S.rosa.push(p); presi.push(p); };
+  if (!sani().some((p) => p.r === 'P')) prendi('P');
+  const giro = ['D', 'C', 'A', 'D', 'C'];
+  for (let i = 0; sani().length < 11 && i < 15; i++) prendi(giro[i % giro.length]);
+  if (!presi.length) return avviso('La squadra è già a posto');
+  S.tattica.tit = null;
+  notizia(`Dalla Primavera arrivano ${presi.length} ragazzi: ${presi.map((p) => p.c).join(', ')}. Tocca a loro!`, 'giovani');
+  Suono.cassa(); aggiornaMioSlot(); salva(); disegna(); avviso(`Arrivati ${presi.length} ragazzi dalla Primavera!`);
 }
 
 // ---------- mercato ----------
@@ -673,6 +688,7 @@ document.addEventListener('click', (e) => {
     case 'ruolo': sottoschermo.ruolo = v; disegna(); break;
     case 'gioca': gioca(false); break;
     case 'giocaVeloce': gioca(true); break;
+    case 'rinforzi': rinforzi(); break;
     case 'menu': menu(); break;
     case 'chiudi': chiudiFoglio(); break;
     case 'giocatore': schedaGiocatore(b.dataset.id); break;
