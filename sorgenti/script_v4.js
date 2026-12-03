@@ -2,6 +2,7 @@
 /*LUOGHI*/
 /*ESERCIZI*/
 /*GIOCHI*/
+/*MAPPA*/
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LAT0=45.6,KX=111320*Math.cos(LAT0*Math.PI/180),KY=110540;
@@ -82,7 +83,7 @@ async function raccontoPoi(P){// prima le storie scritte da noi, poi Wikipedia, 
 // ---------- mappa ----------
 const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,DPR=1;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function size(){const r=cv.getBoundingClientRect();DPR=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;draw()}
+function size(){const r=cv.getBoundingClientRect();DPR=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;riquadri();draw()}
 const toS=(la,lo)=>{const p=xy(la,lo);return [W/2+(p[0]-V.cx)*V.z,H/2+(p[1]-V.cy)*V.z]};
 const fromS=(sx,sy)=>{const x=(sx-W/2)/V.z+V.cx,y=(sy-H/2)/V.z+V.cy;return [LAT0-y/KY,9.6+x/KX]};
 function center(la,lo){const p=xy(la,lo);V.cx=p[0];V.cy=p[1]}
@@ -93,33 +94,56 @@ function puntoA(at){let i=1;while(i<S.cum.length-1&&S.cum[i]<at)i++;const a=S.ro
 const TILE=new Map();
 function tiles(){if(!SITO||V.z<0.012)return false;const Z=Math.max(10,Math.min(19,Math.round(Math.log2(156543*Math.cos(LAT0*Math.PI/180)*V.z*1.4))));const n=2**Z;
  const tx=lo=>(lo+180)/360*n,ty=la=>{const r=la*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n};const lon=x=>x/n*360-180,lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
- const a=fromS(0,0),b=fromS(W,H);let ok=true;
+ const a=fromS(0,0),b=fromS(W,H);let ok=true;if(scuro())g.filter='invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.7)';
  for(let x=Math.floor(tx(a[1]));x<=Math.floor(tx(b[1]));x++)for(let y=Math.floor(ty(a[0]));y<=Math.floor(ty(b[0]));y++){const k=Z+'/'+x+'/'+y;let im=TILE.get(k);
   if(!im){im=new Image();im.crossOrigin='anonymous';im.onload=()=>draw();im.src=`https://tile.openstreetmap.org/${k}.png`;TILE.set(k,im);if(TILE.size>400)TILE.delete(TILE.keys().next().value)}
   if(im.complete&&im.naturalWidth){const p=toS(lat(y),lon(x)),q=toS(lat(y+1),lon(x+1));g.drawImage(im,p[0],p[1],q[0]-p[0]+.5,q[1]-p[1]+.5)}else ok=false}
- return true}
-function draw(){if(!W)return;g.setTransform(DPR,0,0,DPR,0,0);const C={carta:css('--carta'),terra:css('--terra'),ink:css('--inchiostro'),tenue:css('--tenue'),lago:css('--lago'),rot:css('--percorso'),tu:css('--tu'),pan:css('--pannello')};
- g.fillStyle=C.carta;g.fillRect(0,0,W,H);poly(CONFINE,1);g.fillStyle=C.terra;g.fill();g.setLineDash([6,5]);g.strokeStyle=C.tenue;g.lineWidth=1.2;g.stroke();g.setLineDash([]);
- LAGHI.forEach(l=>{poly(l,1);g.fillStyle=C.lago;g.fill()});
+ g.filter='none';return true}
+// regioni vicine, scritte piano intorno alla Lombardia
+const VICINI=[['SVIZZERA',46.45,9.0],['PIEMONTE',45.3,8.45],['EMILIA-ROMAGNA',44.82,10.0],['VENETO',45.25,11.25],['TRENTINO',46.25,10.85]];
+const CAPO=new Set(['Milano','Bergamo','Brescia','Como','Cremona','Lecco','Lodi','Mantova','Monza','Pavia','Sondrio','Varese']);
+const MONTE=/^(Pizzo|Monte|Adamello|Grigna|Resegone|Presolana|Passo|Corni|Stelvio)/;
+let RIS=[];// i riquadri sopra la mappa (nome, zoom, scala): lì niente scritte
+function riquadri(){const c=cv.getBoundingClientRect();RIS=['.marchio','.zoom','#scala'].map(q=>document.querySelector(q)).filter(Boolean).map(e=>{const r=e.getBoundingClientRect();return [r.left-c.left-4,r.top-c.top-4,r.width+8,r.height+8]})}
+const scuro=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches};
+function draw(){if(!W)return;g.setTransform(DPR,0,0,DPR,0,0);const C={carta:css('--carta'),terra:css('--terra'),ink:css('--inchiostro'),tenue:css('--tenue'),lago:css('--lago'),lagob:css('--lago-bordo'),fiume:css('--fiume'),monte:css('--monte'),conf:css('--confine'),rot:css('--percorso'),tu:css('--tu'),pan:css('--pannello')};
+ g.lineJoin='round';g.lineCap='round';g.fillStyle=C.carta;g.fillRect(0,0,W,H);
+ const regione=()=>{g.beginPath();CONFINI.forEach(c=>c.forEach((p,i)=>{const s=toS(p[0],p[1]);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])}))};
+ g.save();g.shadowColor='rgba(20,40,30,.22)';g.shadowBlur=22;g.shadowOffsetY=8;regione();g.fillStyle=C.terra;g.fill();g.restore();
+ g.save();regione();g.clip();
+ // le Alpi: più scuro a nord, sfuma verso la pianura
+ const y1=toS(46.6,9.6)[1],y2=toS(45.72,9.6)[1];if(y2>y1+1){const gr=g.createLinearGradient(0,y1,0,y2);gr.addColorStop(0,C.monte);gr.addColorStop(1,C.monte.replace(/[\d.]+\)$/,'0)'));g.fillStyle=gr;g.fillRect(0,0,W,H)}
+ g.setLineDash([2,5]);g.strokeStyle=C.conf;g.globalAlpha=.55;g.lineWidth=1;PROVINCE.forEach(l=>{poly(l);g.stroke()});g.setLineDash([]);g.globalAlpha=1;
+ g.strokeStyle=C.fiume;FIUMI.forEach(l=>{g.lineWidth=V.z>0.004?2.4:1.6;poly(l);g.stroke()});g.restore();
+ regione();g.strokeStyle=C.conf;g.lineWidth=1.6;g.stroke();
+ LAGHI.forEach(l=>{poly(l,1);g.fillStyle=C.lago;g.fill();g.strokeStyle=C.lagob;g.lineWidth=1;g.stroke()});
  const strade=tiles();$('attrib').classList.toggle('on',strade);
+ if(!strade&&V.z>0.002&&V.z<0.009){g.save();g.font='700 11px Bricolage Grotesque, system-ui';g.fillStyle=C.tenue;g.globalAlpha=.55;g.textAlign='center';try{g.letterSpacing='3px'}catch(e){}
+  VICINI.forEach(([n,la,lo])=>{const s=toS(la,lo);g.fillText(n,s[0],s[1])});g.restore()}
  const R=S.rotta||(S.disegna?S.punti:null);
- if(R&&R.length>1){g.lineCap='round';g.lineJoin='round';poly(R);g.strokeStyle=C.rot;g.lineWidth=6;g.globalAlpha=.45;g.stroke();g.globalAlpha=1;
+ if(R&&R.length>1){poly(R);g.strokeStyle=C.pan;g.lineWidth=10;g.globalAlpha=.9;g.stroke();g.strokeStyle=C.rot;g.lineWidth=6;g.globalAlpha=.45;g.stroke();g.globalAlpha=1;
   if(S.rotta&&S.fatto>0){const fp=[S.rotta[0]];for(let i=1;i<S.rotta.length;i++){if(S.cum[i]<=S.fatto)fp.push(S.rotta[i]);else{fp.push(S.pos);break}}poly(fp);g.stroke()}}
  if(R)R.forEach((p,i)=>{if(i&&i<R.length-1&&!S.disegna)return;const s=toS(p[0],p[1]);g.fillStyle=i?C.rot:C.pan;g.strokeStyle=C.rot;g.lineWidth=3;g.beginPath();g.arc(s[0],s[1],6,0,7);g.fill();g.stroke()});
- g.font='700 12px Atkinson Hyperlegible, system-ui';g.textBaseline='middle';
- if(schermo==='crea'&&S.campi)S.campi.forEach((c,i)=>{const p=puntoDi(c);if(!p)return;const s=toS(p[0],p[1]);g.fillStyle=C.rot;g.beginPath();g.arc(s[0],s[1],11,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(i===0?'A':i===S.campi.length-1?'B':i,s[0],s[1]+.5);g.textAlign='left';const t=nomeDi(c);g.lineWidth=3;g.strokeStyle=C.carta;g.strokeText(t,s[0]+14,s[1]);g.fillStyle=C.ink;g.fillText(t,s[0]+14,s[1])});
+ g.textBaseline='middle';const placed=RIS.slice();const libero=b=>!placed.some(q=>b[0]<q[0]+q[2]&&b[0]+b[2]>q[0]&&b[1]<q[1]+q[3]&&b[1]+b[3]>q[1]);
+ const scritta=(t,x,y,f)=>{g.font=f;g.lineWidth=3.5;g.strokeStyle=C.carta;g.strokeText(t,x,y);g.fillStyle=C.ink;g.fillText(t,x,y)};
+ if(schermo==='crea'&&S.campi)S.campi.forEach((c,i)=>{const p=puntoDi(c);if(!p)return;const s=toS(p[0],p[1]);g.fillStyle=C.rot;g.strokeStyle=C.pan;g.lineWidth=2.5;g.beginPath();g.arc(s[0],s[1],11,0,7);g.fill();g.stroke();g.font='800 12px Atkinson Hyperlegible, system-ui';g.fillStyle='#fff';g.textAlign='center';g.fillText(i===0?'A':i===S.campi.length-1?'B':i,s[0],s[1]+.5);g.textAlign='left';
+  const t=nomeDi(c),f='700 12px Atkinson Hyperlegible, system-ui';g.font=f;const w=g.measureText(t).width;placed.push([s[0]-12,s[1]-12,24,24]);const b=[s[0]+15,s[1]-8,w,16];if(libero(b)){placed.push(b);scritta(t,s[0]+15,s[1],f)}});
  if(S.tour&&S.esercizi&&S.rotta)S.tour.eser.forEach(e=>{const q=puntoA(e.at),s=toS(q[0],q[1]);g.font='16px system-ui';g.textAlign='center';g.fillText(S.detti.has('e'+e.at)?'✅':'💪',s[0],s[1]);g.textAlign='left'});
+ const freccia=S.rotta||S.va||schermo==='dove'||schermo==='mio';if(freccia){const s=toS(S.pos[0],S.pos[1]);placed.push([s[0]-16,s[1]-16,32,32])}
  const nums=new Map();if(S.tour)S.tour.tappe.forEach((t,i)=>{if(t.L)nums.set(t.L[0],i+1)});
- g.font='700 12px Atkinson Hyperlegible, system-ui';const placed=[];
- tutti().forEach(L=>{const s=toS(L[1],L[2]);if(s[0]<-60||s[1]<-20||s[0]>W+60||s[1]>H+20)return;const n=nums.get(L[0]),big=L[4]==='c'||(L[4]==='n'&&L[3]>5000);
-  if(!n&&!(big||V.z>0.004&&L[4]!=='m'||V.z>0.05||L[4]==='x'&&V.z>0.01))return;const det=S.detti.has(L[0]);
-  if(n){g.fillStyle=det?C.tenue:C.rot;g.beginPath();g.arc(s[0],s[1],10,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(n,s[0],s[1]+.5);g.textAlign='left'}
-  else if(L[4]==='x'){g.font='15px system-ui';g.textAlign='center';g.fillText('⭐',s[0],s[1]);g.textAlign='left';g.font='700 12px Atkinson Hyperlegible, system-ui'}
-  else{g.fillStyle=L[4]==='n'?C.lago:C.ink;g.beginPath();g.arc(s[0],s[1],L[4]==='c'?5:3.5,0,7);g.fill()}
-  const ox=n?14:8,w=g.measureText(L[0]).width,bx=[s[0]+ox,s[1]-8,w,16];if(placed.some(b=>bx[0]<b[0]+b[2]&&bx[0]+bx[2]>b[0]&&bx[1]<b[1]+b[3]&&bx[1]+bx[3]>b[1]))return;placed.push(bx);
-  g.lineWidth=3;g.strokeStyle=C.carta;g.strokeText(L[0],s[0]+ox,s[1]);g.fillStyle=C.ink;g.fillText(L[0],s[0]+ox,s[1])});
- if(schermo==='luogo'&&luogoSel){const s=toS(luogoSel[1],luogoSel[2]);g.strokeStyle=C.rot;g.lineWidth=3;g.beginPath();g.arc(s[0],s[1],13,0,7);g.stroke()}
- if(S.rotta||S.va||schermo==='dove'||schermo==='mio'){const s=toS(S.pos[0],S.pos[1]);g.save();g.translate(s[0],s[1]);g.rotate(S.dir*Math.PI/180);g.fillStyle=C.tu;g.globalAlpha=.18;g.beginPath();g.arc(0,0,22,0,7);g.fill();g.globalAlpha=1;
+ // prima i posti più importanti, così le loro scritte vincono
+ const imp=L=>nums.has(L[0])?0:CAPO.has(L[0])?1:L[4]==='c'?2:L[4]==='x'?3:L[4]==='n'?4:5;
+ tutti().slice().sort((a,b)=>imp(a)-imp(b)).forEach(L=>{const s=toS(L[1],L[2]);if(s[0]<-60||s[1]<-20||s[0]>W+60||s[1]>H+20)return;const n=nums.get(L[0]),big=L[4]==='c'||(L[4]==='n'&&L[3]>5000);
+  if(!n&&!(big||V.z>0.004&&L[4]!=='m'||V.z>0.05||L[4]==='x'&&V.z>0.01))return;const det=S.detti.has(L[0]),capo=CAPO.has(L[0]);
+  const f=capo&&V.z<0.01?'800 13px Bricolage Grotesque, system-ui':'700 12px Atkinson Hyperlegible, system-ui';g.font=f;const ox=n?14:9,w=g.measureText(L[0]).width,bx=[s[0]+ox,s[1]-8,w,16];const ok=libero(bx);
+  if(!ok&&!n&&!capo)return;// se la scritta non ci sta, niente pallino (tranne i capoluoghi)
+  if(n){g.fillStyle=det?C.tenue:C.rot;g.strokeStyle=C.pan;g.lineWidth=2;g.beginPath();g.arc(s[0],s[1],10,0,7);g.fill();g.stroke();g.font='800 12px Atkinson Hyperlegible, system-ui';g.fillStyle='#fff';g.textAlign='center';g.fillText(n,s[0],s[1]+.5);g.textAlign='left'}
+  else if(L[4]==='x'){g.font='15px system-ui';g.textAlign='center';g.fillText('⭐',s[0],s[1]);g.textAlign='left'}
+  else if(L[4]==='n'&&MONTE.test(L[0])){g.fillStyle=C.tenue;g.beginPath();g.moveTo(s[0],s[1]-5);g.lineTo(s[0]+5,s[1]+4);g.lineTo(s[0]-5,s[1]+4);g.closePath();g.fill()}
+  else{const r=capo?5:L[4]==='c'?4.5:3.5;g.fillStyle=L[4]==='n'?C.lagob:C.ink;g.strokeStyle=C.pan;g.lineWidth=capo?2:1.5;g.beginPath();g.arc(s[0],s[1],r,0,7);g.fill();g.stroke()}
+  placed.push([s[0]-6,s[1]-6,12,12]);if(!ok)return;placed.push(bx);scritta(L[0],s[0]+ox,s[1],f)});
+ if(schermo==='luogo'&&luogoSel){const s=toS(luogoSel[1],luogoSel[2]);g.strokeStyle=C.rot;g.lineWidth=3;g.beginPath();g.arc(s[0],s[1],13,0,7);g.stroke();g.globalAlpha=.25;g.lineWidth=6;g.beginPath();g.arc(s[0],s[1],19,0,7);g.stroke();g.globalAlpha=1}
+ if(freccia){const s=toS(S.pos[0],S.pos[1]);g.save();g.translate(s[0],s[1]);g.rotate(S.dir*Math.PI/180);g.fillStyle=C.tu;g.globalAlpha=.18;g.beginPath();g.arc(0,0,22,0,7);g.fill();g.globalAlpha=1;
   g.beginPath();g.moveTo(0,-13);g.lineTo(9,9);g.lineTo(0,4);g.lineTo(-9,9);g.closePath();g.fill();g.strokeStyle=C.pan;g.lineWidth=2;g.stroke();g.restore()}
  const m=[50,100,200,500,1000,2000,5000,10000,20000,50000].find(v=>v*V.z>60)||50000;$('scala').textContent=m>=1000?(m/1000)+' km':m+' m'}
 // ---------- voce: la più bella del telefono (quelle «naturali»), oppure Sara, la voce registrata ----------
@@ -156,6 +180,7 @@ function vai(s,arg){if(s==='percorso'&&schermo!=='cammino'&&schermo!=='percorso'
  if(schermo==='dove'&&s!=='dove'&&s!=='mio')fermaGps();
  schermo=s;if(s==='percorso'&&arg&&arg!==S.tour){prepara(arg);fit(arg.p)}else if(s==='percorso'){fit(S.tour.p)}
  if(['home','percorsi','risultati'].includes(s)){S.va=false;S.tour=null;S.rotta=null;S.disegna=false;zitto();fit(CONFINE,20)}
+ if(s==='mio'){center(...S.pos);V.z=Math.max(V.z,0.03)}
  if(s==='dove'){S.tour=null;S.rotta=null;S.disegna=false;S.va=false;center(...S.pos);V.z=Math.max(V.z,0.03);avviaGps()}
  if(s==='luogo'){luogoSel=arg;S.rotta=null;S.tour=null;S.disegna=false;zitto();center(arg[1],arg[2]);V.z=arg[0]==='Lallio'?0.03:arg[4]==='c'?0.004:arg[4]==='n'?0.0015:arg[4]==='p'?0.012:0.03}
  if(s==='crea'){zitto();S.tour=null;S.rotta=null;S.disegna=true;S.punti=[];S.attesa=null;if(!S.campi)nuovoCrea('Lallio','Lallio');const p=puntoDi(S.campi[0]);if(p){center(...p);V.z=Math.max(V.z,0.01)}}
@@ -188,7 +213,7 @@ function render(){const P=$('scroll');let h='';
  else if(schermo==='mio'){h=`<div class="sch"><button class="indietro" data-on="tab-dove">‹ Indietro</button><div><h1>⭐ Aggiungi un posto tuo</h1><p class="sotto">Quando ci passi vicino, la guida racconta la storia che scrivi tu.</p></div>
   <label class="campo">Come si chiama?<input class="testo" id="mN" placeholder="Per esempio: Chiesa di San Bernardino"></label>
   <label class="campo">La sua storia<textarea id="mS" rows="4" placeholder="Scrivi cosa c'è di bello o di curioso"></textarea></label>
-  <div class="avviso">📍 Il posto viene salvato ${S.gps?'dove sei adesso (GPS)':'nel punto rosso della mappa: tocca la mappa per spostarlo'}.</div>
+  <div class="avviso">📍 Il posto viene salvato ${S.gps?'dove sei adesso (GPS)':'dove c\'è la freccia sulla mappa: tocca la mappa per spostarla'}.</div>
   <button class="btn primo lungo" data-on="salvamio">Salva il posto</button>
   ${MIEI.length?`<h2>I tuoi posti</h2><div class="lista">${MIEI.map((m,i)=>`<div class="card" style="cursor:default"><span class="ico">⭐</span><span><b>${esc(m.n)}</b><small>${esc(m.s.slice(0,60))}</small></span><button class="play" data-delmio="${i}" aria-label="Cancella ${esc(m.n)}">✕</button></div>`).join('')}</div>`:''}</div>`}
  else if(schermo==='percorsi'){const L=TOURS.filter(T=>filtroT==='tutti'||livello(T)===filtroT||T.m===filtroT);
@@ -351,10 +376,13 @@ function intorno(){const v=vicini(S.pos,3);const L0=tutti().find(L=>L[0]===v[0].
  const lista=v.map(x=>`${x.n} ${quanto(x.d)}`).join(' · ');if(L0)dici(L0[0],'Intorno a te · '+lista,L0[4]==='x'?L0[5]:storia(L0),L0[4]==='x'?null:'L'+LI.get(L0));else dici('Intorno a te','Guarda bene',lista+'.')}
 let t0=0;
 function parti(){if(S.fatto>=S.tot){S.fatto=0;S.tempo=0;S.salvata=0;S.detti.clear()}S.va=true;S.segui=true;if(S.modo!=='auto'&&V.z<0.02)V.z=0.06;
- try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+ tieniAcceso();
  if(SITO)postiIntorno(S.rotta[0]);
  if(S.fatto===0)dici('Si parte!',MODI[S.modo],`${S.tour.n}. Il percorso è lungo ${km(S.tot)} e ha ${S.tour.tappe.length} tappe. Quando arrivi vicino a una tappa te la racconto io. Buon divertimento!`,'Fparti');t0=0;requestAnimationFrame(passoAnim);render()}
-let ultimo=0;
+let ultimo=0,blocco=null;
+// lo schermo resta acceso mentre cammini (anche dopo che torni nell'app)
+function tieniAcceso(){try{if(navigator.wakeLock&&!blocco)navigator.wakeLock.request('screen').then(b=>{blocco=b;b.addEventListener('release',()=>blocco=null)}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.va)tieniAcceso()});
 function passoAnim(t){if(!S.va||schermo!=='cammino'){t0=0;return}const dt=t0?Math.min(.1,(t-t0)/1000):0;t0=t;
  const es=ora&&ora.es!=null;if(S.gps){S.tempo+=dt}else if(!es){const d=VEL[S.modo]*S.vel*dt;S.fatto=Math.min(S.tot,S.fatto+d);S.tempo+=d/VEL[S.modo];
   S.pos=puntoA(S.fatto);let i=1;while(i<S.cum.length-1&&S.cum[i]<S.fatto)i++;S.dir=brg(S.rotta[i-1],S.rotta[i]);if(S.segui)center(...S.pos);controlla();if(SITO&&t-ultimo>400){postiIntorno(S.pos);vicinoPoi()}}
@@ -377,5 +405,5 @@ $('zin').onclick=()=>{V.z=Math.min(1.5,V.z*1.6);draw()};$('zout').onclick=()=>{V
 addEventListener('resize',size);try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw)}catch(e){}
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(schermo==='home')render()});
 if(SITO&&'serviceWorker' in navigator)try{navigator.serviceWorker.register('sw.js')}catch(e){}
-size();vai('home');
+size();vai('home');try{document.fonts.ready.then(()=>{riquadri();draw()})}catch(e){}
 </script>
