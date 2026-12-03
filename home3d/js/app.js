@@ -604,7 +604,7 @@ function redo(){ if (!redoStack.length) return; undoStack.push(snapshot()); rest
 function afterStructural(){ sel = null; selSurface = null; buildRoom(room); rebuildItems(); applyLighting(); updateSelBox(); wallHi.visible = false; renderProps(); commit(); updUR(); }
 function updUR(){ $('eUndo').disabled = !(planOn ? planUndo : undoStack).length; $('eRedo').disabled = !(planOn ? planRedo : redoStack).length; }
 function commit(){ house.upd = Date.now(); updateCost(); saveSoon(); $('eSave').innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-save"/></svg>'; }
-function updateCost(){ const list = planOn && house ? house.rooms.flatMap((r) => r.items) : room ? room.items : []; const tot = list.reduce((a, i) => a + (IT[i.t] ? IT[i.t].price : 0), 0); $('eCost').textContent = euro(tot); }
+function updateCost(){ const list = planOn && house ? house.rooms.flatMap((r) => r.items) : room ? room.items : []; const tot = list.reduce((a, i) => a + (IT[i.t] ? IT[i.t].price : 0), 0); $('eCost').textContent = euro(tot); $('eHouse').dataset.cost = euro(tot); }
 
 function insertItem(t, viaDrag = false){
   const d = IT[t]; if (!d) return null;
@@ -684,7 +684,7 @@ function setCam(m){
   if (camMode === 'casa') hideHouse();
   const prev = camMode; camMode = m;
   document.querySelectorAll('[data-cam]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cam === m)));
-  $('fpPad').hidden = m !== 'persona';
+  $('fpPad').hidden = m !== 'persona'; $('stage').classList.toggle('fpon', m === 'persona');
   const s = Math.max(room.w, room.d), cy = room.kind === 'interno' ? room.h * .45 : 1;
   if (m === 'persona'){
     controls.enabled = false; const px = room.kind === 'interno' ? room.w / 2 - .45 : room.w / 2 - .3, pz = room.kind === 'interno' ? room.d / 2 - .45 : room.d / 2 - .3; fp.pos.set(px, 1.6, pz); fp.yaw = Math.atan2(px, pz); fp.pitch = -.15;
@@ -717,7 +717,7 @@ document.querySelectorAll('[data-mv]').forEach((b) => {
 function showHouse(){
   camMode = 'casa'; select(null); selectSurface(null);
   document.querySelectorAll('[data-cam]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cam === 'casa')));
-  $('fpPad').hidden = true;
+  $('fpPad').hidden = true; $('stage').classList.remove('fpon');
   roomG.visible = false; itemsG.visible = false; grid.visible = false;
   disposeGroup(houseG);
   let x = 0; const gap = .6; const total = house.rooms.reduce((a, r) => a + r.w + gap, -gap);
@@ -908,7 +908,7 @@ function renderItemProps(p){
   let body = '';
   if (ptab === 'muovi'){
     body = `<div class="grp"><label>Rotazione · ${Math.round(((it.ry / DEG) % 360 + 360) % 360)}°</label>
-      <div class="row"><button class="btn" data-a="r-90">↺ 90°</button><button class="btn" data-a="r-15">↺ 15°</button><button class="btn" data-a="r15">↻ 15°</button><button class="btn" data-a="r90">↻ 90°</button></div>
+      <div class="row r4"><button class="btn" data-a="r-90">↺ 90°</button><button class="btn" data-a="r-15">↺ 15°</button><button class="btn" data-a="r15">↻ 15°</button><button class="btn" data-a="r90">↻ 90°</button></div>
       ${d.mount === 'floor' ? `<input type="range" min="0" max="355" step="5" value="${Math.round(((it.ry / DEG) % 360 + 360) % 360)}" data-r="rot" aria-label="Rotazione">` : `<p class="note">${d.mount === 'wall' ? 'Gli oggetti a parete si girano da soli verso la stanza.' : ''}</p>`}</div>
       <div class="grp"><label>Altezza da terra · ${Math.round(it.y * 100)} cm</label>
       <div class="row"><button class="btn" data-a="up"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg> Alza</button><button class="btn" data-a="down"><svg class="i" aria-hidden="true"><use href="#i-dn"/></svg> Abbassa</button>${d.mount === 'floor' ? '<button class="btn" data-a="drop">⤓ Appoggia</button>' : ''}</div></div>
@@ -1025,6 +1025,7 @@ function setSurface(patch){
 const dlg = $('dlg');
 function openDlg(title, body, buttons = [], onClose){
   $('dlgT').textContent = title; $('dlgB').innerHTML = body;
+  if ($('dlgB').querySelector('[data-rt]')) fillRoomThumbs($('dlgB'));
   const f = $('dlgF'); f.innerHTML = ''; f.hidden = !buttons.length;
   for (const [t, cls, fn] of buttons){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = t; b.onclick = () => { const r = fn ? fn() : undefined; if (r !== false) dlg.close(); else if (fn && /Preferit/.test(t)) b.textContent = b.textContent.startsWith('♥') ? '♡ Preferito' : '♥ Nei preferiti'; }; f.appendChild(b); }
   dlg.onclose = () => { viewer.on = false; if (onClose) onClose(); };
@@ -1085,7 +1086,7 @@ function roomSwitcher(){
 }
 function newRoomDialog(h, after){
   let choice = 'vuota';
-  openDlg('Nuova stanza', `<div class="pick" id="nrp"><button type="button" data-p="vuota" aria-pressed="true"><span><svg class="i" aria-hidden="true"><use href="#i-square"/></svg></span>Stanza vuota</button><button type="button" data-p="terrazza-vuota"><span><svg class="i" aria-hidden="true"><use href="#i-terrace"/></svg></span>Terrazza vuota</button><button type="button" data-p="giardino-vuoto"><span><svg class="i" aria-hidden="true"><use href="#i-tree"/></svg></span>Giardino vuoto</button>${PRESETS.map((p) => `<button type="button" data-p="${p.id}"><span>${p.img}</span>${esc(p.n)}</button>`).join('')}</div>
+  openDlg('Nuova stanza', `<div class="pick" id="nrp"><button type="button" data-p="vuota" aria-pressed="true"><span><svg class="i" aria-hidden="true"><use href="#i-square"/></svg></span>Stanza vuota</button><button type="button" data-p="terrazza-vuota"><span><svg class="i" aria-hidden="true"><use href="#i-terrace"/></svg></span>Terrazza vuota</button><button type="button" data-p="giardino-vuoto"><span><svg class="i" aria-hidden="true"><use href="#i-tree"/></svg></span>Giardino vuoto</button>${PRESETS.map((p) => `<button type="button" data-p="${p.id}"><span class="pth" data-rt="preset|${p.id}">${p.img}</span>${esc(p.n)}</button>`).join('')}</div>
     <div class="grp" id="nrsize"><span class="lab">Misure (stanza vuota)</span>
       <div class="slider"><span>Larghezza</span><input type="range" min="2" max="14" step=".1" value="4.5" id="nw"><output>4,5 m</output></div>
       <div class="slider"><span>Profondità</span><input type="range" min="2" max="14" step=".1" value="4" id="nd"><output>4,0 m</output></div>
@@ -1181,7 +1182,7 @@ function openRoom(h, r){
   const s = Math.max(room.w, room.d); camera.position.set(s * .85, s * .8 + 1, s * 1.05); controls.target.set(0, room.kind === 'interno' ? room.h * .45 : 1, 0); camAnim = null;
   saveSoon();
 }
-function updTitle(){ $('eRoom').textContent = room.name + ' ▾'; $('eHouse').textContent = house.name + ' · ' + house.rooms.length + (house.rooms.length === 1 ? ' stanza' : ' stanze'); }
+function updTitle(){ $('eRoom').textContent = room.name + ' ▾'; $('eHouse').textContent = house.name + ' · ' + house.rooms.length + (house.rooms.length === 1 ? ' stanza' : ' stanze'); $('eHouse').dataset.cost = $('eCost').textContent; }
 function defaultHelp(){ return window.matchMedia('(pointer:coarse)').matches ? 'Un dito: ruota · Due dita: zoom e sposta · Tocca un mobile per modificarlo' : 'Trascina: ruota · Rotellina: zoom · Tasto destro: sposta · Tocca un mobile per modificarlo'; }
 function setHelp(t){ const h = $('help'); h.textContent = t; h.hidden = false; clearTimeout(setHelp.t); setHelp.t = setTimeout(() => (h.hidden = true), 6000); }
 function goHome(){
@@ -1386,7 +1387,7 @@ document.querySelector('.hwrap').addEventListener('click', (e) => {
 function newHouseDialog(){
   let choice = 'disegna';
   openDlg('Nuovo progetto', `<div class="field"><label class="lab" for="nh2">Nome della casa</label><input type="text" id="nh2" value="La mia casa" maxlength="40"></div>
-    <div class="grp"><span class="lab">Da dove parti?</span><div class="pick" id="nhp"><button type="button" data-p="disegna" aria-pressed="true"><span><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg></span>Disegno la pianta</button><button type="button" data-p="piantina"><span><svg class="i" aria-hidden="true"><use href="#i-ruler"/></svg></span>Carico la piantina</button><button type="button" data-p="vuota"><span><svg class="i" aria-hidden="true"><use href="#i-square"/></svg></span>Stanza vuota</button>${PRESETS.map((p) => `<button type="button" data-p="${p.id}"><span>${p.img}</span>${esc(p.n)}</button>`).join('')}</div></div>
+    <div class="grp"><span class="lab">Da dove parti?</span><div class="pick" id="nhp"><button type="button" data-p="disegna" aria-pressed="true"><span><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg></span>Disegno la pianta</button><button type="button" data-p="piantina"><span><svg class="i" aria-hidden="true"><use href="#i-ruler"/></svg></span>Carico la piantina</button><button type="button" data-p="vuota"><span><svg class="i" aria-hidden="true"><use href="#i-square"/></svg></span>Stanza vuota</button>${PRESETS.map((p) => `<button type="button" data-p="${p.id}"><span class="pth" data-rt="preset|${p.id}">${p.img}</span>${esc(p.n)}</button>`).join('')}</div></div>
     <div class="grp" id="nhs" hidden><span class="lab">Misure della prima stanza</span>
       <div class="slider"><span>Larghezza</span><input type="range" min="2" max="14" step=".1" value="5" id="w2"><output>5,0 m</output></div>
       <div class="slider"><span>Profondità</span><input type="range" min="2" max="14" step=".1" value="4" id="d2"><output>4,0 m</output></div>
@@ -1621,7 +1622,7 @@ function setSwap(v){
   planSwap = v; $('editor').classList.toggle('swap', v);
   $('pvT').innerHTML = v ? '<svg class="i" aria-hidden="true"><use href="#i-map"/></svg> Pianta' : '<svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> Telecamera';
   $('pvSwap').setAttribute('aria-label', v ? 'Torna alla pianta' : 'Guarda a schermo intero');
-  $('fpPad').hidden = !v;
+  $('fpPad').hidden = !v; $('stage').classList.toggle('fpon', !!v);
   setHelp(v ? 'Trascina per guardarti intorno, usa le frecce per camminare. Tocca la piantina in alto per tornare.' : 'Trascina la telecamera blu per spostarla e il pallino per decidere dove guarda.');
 }
 function setTool(t){
