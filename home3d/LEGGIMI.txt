@@ -1,4 +1,4 @@
-HOME 3D DESIGN PM - versione 1.1
+HOME 3D DESIGN PM - versione 1.2
 
 Come installarla sul tuo sito o telefono
 1. Copia tutta la cartella "home-3d-design" così com'è (non spostare i file nelle sottocartelle).
@@ -20,3 +20,5 @@ Novità 1.1: pianta 2D della casa con vista 3D dalla telecamera in tempo reale, 
 
 Tutto quello che crei viene salvato sul dispositivo (localStorage + IndexedDB per i modelli GLB importati).
 Da Impostazioni puoi esportare un backup e ricaricarlo.
+
+Novità 1.2: anteprime 3D vere delle stanze quando crei un progetto, frecce della prima persona non più coperte, rotazione su una riga, nome della stanza leggibile sul telefono (il costo va sotto), immagine della home più leggibile.

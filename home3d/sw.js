@@ -1,5 +1,5 @@
 // HOME 3D DESIGN - service worker: rende l'app utilizzabile anche offline
-const CACHE = 'home3d-v4';
+const CACHE = 'home3d-v5';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/app.js', './js/account.js', './fb/firebase-app-compat.js', './fb/firebase-auth-compat.js', './fb/firebase-firestore-compat.js', './js/catalog.js', './js/materials.js', './js/presets.js', './js/three.module.min.js',

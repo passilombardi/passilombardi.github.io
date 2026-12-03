@@ -233,3 +233,35 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .placebar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--panel);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px var(--shade);font-size:14px;max-width:calc(100% - 24px)}
 .placebar .btn{min-height:36px;background:var(--panel);color:var(--ink);flex:none}
 @media (max-width:999px){.placebar{left:8px;right:8px;top:8px;transform:none;max-width:none;font-size:13.5px;justify-content:space-between}}
+
+/* ---------- v1.2: rifiniture grafiche ---------- */
+.hero{min-height:240px;box-shadow:0 14px 40px var(--shade)}
+.hero .in{background:linear-gradient(180deg,rgba(8,12,24,0) 0%,rgba(8,12,24,.55) 35%,rgba(8,12,24,.86) 100%);padding:56px 22px 22px}
+.hero h2{text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero p{text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.tile{transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 26px var(--shade)}
+.card{transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 30px var(--shade)}
+/* anteprime che si caricano: effetto luccicante al posto dell'emoji ferma */
+.card .th:not(:has(img)),.pick .pth:not(:has(img)){color:transparent;background:linear-gradient(100deg,#dfe5ef 30%,#eef2f8 50%,#dfe5ef 70%);background-size:300% 100%;animation:shim 1.3s linear infinite}
+.card .th:not(:has(img)) .i{color:#9aa6bd}
+@keyframes shim{from{background-position:100% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.card .th,.pick .pth{animation:none!important}}
+/* scelta della stanza con anteprima 3D vera */
+.pick button{justify-content:center;transition:border-color .15s ease,background .15s ease}
+.pick button .pth{display:grid;place-items:center;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;font-size:26px;margin-bottom:4px;background:linear-gradient(135deg,#dfe5ef,#c9d2e2)}
+.pick button .pth img{width:100%;height:100%;object-fit:cover;display:block}
+/* rotazione: 4 bottoni sempre su una riga */
+.row.r4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.row.r4 .btn{padding:0 4px}
+/* prima persona: il suggerimento non copre le frecce */
+.stage.fpon .help{bottom:132px;left:50%;transform:translateX(-50%);text-align:center;max-width:min(300px,80%)}
+.help{transition:opacity .3s ease}
+/* telefono: più spazio al nome della stanza, il costo va sotto */
+@media (max-width:520px){
+  .etop{gap:2px}
+  .etop .cost{display:none}
+  .etop .btn.icon{width:38px}
+  .etop .tt span::before{content:attr(data-cost) " · ";font-weight:700;color:var(--ink)}
+}
