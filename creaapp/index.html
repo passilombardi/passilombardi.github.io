@@ -224,6 +224,78 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
   .m-a .txt{font-size:17px}
   .hello h1{font-size:28px}
 }
+
+/* ================= GRAFICA NUOVA (dicembre 2026) ================= */
+:root{--acc:#4f46e5;--acc-soft:#ecebfd;--grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#c026d3 100%);--glow:0 10px 26px -8px rgba(79,70,229,.55);--bg:#f7f5f0;--side:#efece5;--bubble:#ece7dd}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--acc:#a5b4fc;--acc-soft:#2d2f55;--grad:linear-gradient(135deg,#6366f1 0%,#8b5cf6 55%,#d946ef 100%);--glow:0 10px 26px -8px rgba(139,92,246,.6);--bg:#1c1b19;--side:#161614;--card:#262522;--bubble:#302e2a}}
+:root[data-theme="dark"]{--acc:#a5b4fc;--acc-soft:#2d2f55;--grad:linear-gradient(135deg,#6366f1 0%,#8b5cf6 55%,#d946ef 100%);--glow:0 10px 26px -8px rgba(139,92,246,.6);--bg:#1c1b19;--side:#161614;--card:#262522;--bubble:#302e2a}
+.gtxt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{background:var(--grad);color:#fff;box-shadow:var(--glow);transition:transform .15s,box-shadow .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.6}
+.btn.ghost{background:var(--card);box-shadow:none;color:var(--ink)}
+#send{background:var(--grad);color:#fff;transition:transform .15s}#send:not(:disabled):hover{transform:translateY(-1px)}
+.newbtn i,.avatar,.seq li:before{background:var(--grad);color:#fff}
+.newbtn{border:1px solid var(--line);background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04);padding:11px 12px;border-radius:14px}
+.newbtn:hover{border-color:var(--acc)}
+/* accesso */
+#gate{background:radial-gradient(55% 45% at 12% 8%,rgba(124,58,237,.20),transparent 70%),radial-gradient(50% 45% at 92% 92%,rgba(219,39,119,.16),transparent 70%),radial-gradient(40% 35% at 85% 10%,rgba(79,70,229,.14),transparent 70%),var(--bg)}
+.gate-box{border-radius:28px;padding:34px 24px 26px;box-shadow:0 40px 80px -30px rgba(40,30,90,.35),0 2px 6px rgba(0,0,0,.04);animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+.gate-box .mark{width:76px;height:76px;border-radius:22px;box-shadow:0 14px 30px -6px rgba(79,70,229,.5)}
+.gate-box h1{font-size:34px;font-weight:600;letter-spacing:-.01em}
+.fld input{border-radius:14px;transition:border-color .15s,box-shadow .15s}
+.fld input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.eye{border-radius:14px}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+/* barra dei passi */
+.prog{display:flex;align-items:center;gap:10px;width:100%;max-width:752px;margin:0 auto;padding:0 16px 6px;font-size:12.5px;color:var(--soft);font-weight:500}
+.prog .bar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:9px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+/* chat */
+.m-u{background:var(--grad);color:#fff;border-radius:20px 20px 6px 20px;box-shadow:var(--glow);animation:pop .25s ease-out}
+.m-a{animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hello .mark{width:72px;height:72px;border-radius:20px;box-shadow:0 14px 30px -6px rgba(79,70,229,.5)}
+.hello h1{font-weight:500;font-size:38px;letter-spacing:-.01em}
+.chip{transition:transform .15s,border-color .15s,color .15s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.chip:hover{transform:translateY(-1px);color:var(--acc)}
+.chip.main{background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--glow)}
+.chip.main:hover{color:#fff}
+.cbox{border-radius:24px;box-shadow:0 10px 30px -12px rgba(30,25,60,.18)}
+.cbox:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 14%,transparent),0 10px 30px -12px rgba(30,25,60,.18)}
+#mic{border-radius:14px}#send{border-radius:14px}
+.pcard{transition:transform .15s,border-color .15s;box-shadow:0 6px 18px -10px rgba(0,0,0,.25)}
+.pcard:hover{transform:translateY(-1px);border-color:var(--acc)}
+.final{border-radius:18px;box-shadow:0 16px 40px -20px rgba(30,25,60,.35)}
+.final .fh{background:var(--acc-soft);color:var(--acc);font-weight:700}
+/* barra laterale */
+.side-h{font-weight:700;font-size:11px;letter-spacing:.09em}
+.prow{display:flex;align-items:center;border-radius:10px}
+.prow:hover,.prow.on{background:rgba(127,120,100,.14)}
+.prow.on{background:rgba(127,120,100,.2)}
+.plist .prow button.pt{flex:1;min-width:0;background:transparent!important}
+.plist .prow.on button.pt{font-weight:600}
+.plist .prow .del{padding:0}
+.prow .del{flex:none;border:0;background:transparent;width:32px;height:32px;border-radius:8px;font-size:14px;opacity:0;color:var(--soft)}
+.prow:hover .del,.prow.on .del{opacity:.75}.prow .del:hover{opacity:1;background:rgba(180,55,46,.12);color:var(--bad)}
+.dlist button{display:flex;align-items:center;gap:10px}
+.dlist button em{font-style:normal;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08);flex:none;font-size:15px}
+#toast button{margin-left:10px;border:0;background:rgba(255,255,255,.18);color:inherit;border-radius:8px;padding:4px 10px;font-weight:700}
+/* anteprima */
+#prev{background:radial-gradient(circle,rgba(127,120,100,.20) 1px,transparent 1.3px) 0 0/18px 18px,var(--side)}
+.ptabs{background:var(--side)}
+.ptabs button.t.on{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+.phone{background:linear-gradient(145deg,#34343a,#0c0c0e);box-shadow:0 40px 70px -25px rgba(0,0,0,.5),inset 0 0 0 2px #45454c;position:relative}
+.screen .sbar{position:absolute;top:11px;left:24px;right:22px;display:flex;justify-content:space-between;font:600 12px/1 system-ui,sans-serif;z-index:4;pointer-events:none}
+.screen.hh .sbar{color:var(--pon)}
+.screen:after{content:"";position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:104px;height:4px;border-radius:4px;background:currentColor;opacity:.3;z-index:4}
+.ph-head{background:linear-gradient(135deg,var(--p1),color-mix(in srgb,var(--p1) 62%,var(--p2)));border-radius:0 0 22px 22px;box-shadow:0 8px 20px -10px var(--p1)}
+.ph-tile:last-child:nth-child(even){grid-column:1/-1}
+.ph-tile{transition:transform .15s}.ph-tile:active{transform:scale(.96)}
+.ph-tile:first-child{background:linear-gradient(135deg,var(--p2),color-mix(in srgb,var(--p2) 70%,var(--p1)))}
+.ph-nav{padding-bottom:22px}
+.site{box-shadow:0 30px 60px -25px rgba(0,0,0,.45)}
+.site .hero{background:linear-gradient(135deg,var(--p1),color-mix(in srgb,var(--p1) 55%,var(--p2)))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -232,7 +304,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
 <section id="gate" hidden>
   <form class="gate-box" id="gateForm" autocomplete="off">
     <div class="mark"></div>
-    <h1 id="gTitle">Crea App</h1>
+    <h1 id="gTitle">Crea App <span class="gtxt">PM</span></h1>
     <p class="sub" id="gSub"></p>
     <label class="fld"><span>Email o nome dell'account</span><div class="row"><input id="gName" autocomplete="username" required></div></label>
     <div id="gSteps"></div>
@@ -279,6 +351,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
       <h2 id="ttl">Nuova app</h2>
       <button class="ibtn" id="prevBtn" aria-label="Anteprima" title="Anteprima">📱</button>
     </div>
+    <div class="prog" id="prog" hidden><span id="progT"></span><span class="bar"><i id="progB"></i></span></div>
     <div class="body">
       <div class="chatcol">
         <div id="msgs"><div class="inner" id="inner"></div></div>
@@ -330,12 +403,11 @@ async function hashPw(pw,i){
 }
 function showGate(){
   $("#gate").hidden=false;$("#app").hidden=true;
-  $("#gTitle").textContent="Crea App";
   $("#gBtn").textContent="Entra";
   $("#gNote").textContent="";
   $("#gName").value=store.get("creaapp-lastname","");
   $("#gErr").textContent="";
-  updateGate();
+  updateGate(true);
 }
 /* la sequenza per entrare (si sceglie in Impostazioni): p1,p2,p3 = password; fp = impronta */
 const norm=s=>String(s).trim().toLowerCase();
@@ -362,8 +434,11 @@ async function registerFinger(n){
   store.set(fpKey(n),b64(c.rawId));
 }
 let gSeq=[],fpDone=[];
-function updateGate(){
-  const n=$("#gName").value;gSeq=getSeq(n);fpDone=gSeq.map(()=>false);
+let gSeqKey="";
+function updateGate(force){
+  const n=$("#gName").value,q=getSeq(n),k=JSON.stringify(q)+"|"+(q.includes("fp")?norm(n):"");
+  if(!force&&k===gSeqKey)return;   /* stessi passi: non cancello le password già scritte */
+  gSeqKey=k;gSeq=q;fpDone=gSeq.map(()=>false);
   const box=$("#gSteps");box.innerHTML="";
   gSeq.forEach((st,i)=>{
     if(st==="fp"){
@@ -378,7 +453,7 @@ function updateGate(){
   const pw=gSeq.filter(x=>x!=="fp").length,fp=gSeq.filter(x=>x==="fp").length;
   $("#gSub").textContent="Scrivi l'email o il nome, poi fai i passi qui sotto, in ordine"+(fp?": "+(pw?"password e impronta":"l'impronta")+".":".");
 }
-$("#gName").addEventListener("input",updateGate);
+$("#gName").addEventListener("input",()=>updateGate());
 $("#gateForm").onsubmit=async e=>{
   e.preventDefault();
   const err=$("#gErr");err.textContent="";
@@ -398,7 +473,7 @@ $("#gateForm").onsubmit=async e=>{
   }else{
     const f=store.get("creaapp-fails",0)+1;store.set("creaapp-fails",f);
     if(f>=5){store.set("creaapp-wait",Date.now()+60000);store.set("creaapp-fails",0)}
-    err.textContent="Le password non sono giuste.";updateGate();
+    err.textContent="Le password non sono giuste.";updateGate(true);
   }
 };
 let editSeq=[];
@@ -581,7 +656,7 @@ function answer(text){
     if(i>=0){d.feat.splice(i,1);say("Tolto «"+t+"». Vuoi cambiare altro?","preview")}else say("Va bene, lascio così. Vuoi cambiare altro?");
     p.step="edit";
   }else if(S==="edit"||S==="done"){
-    if(/mi piace|va bene così|perfett|fatto|finit|basta/i.test(t)&&!/non/i.test(t)){finish();save();return}
+    if(/mi piace|va bene così|^(perfett|fatto|finit|basta|ok\b)/i.test(t)&&!/\bnon\b/i.test(t)){finish();save();return}
     if(p.step==="done")p.step="edit";
     else if(/^modifica/i.test(t)){p.step="edit";say("Certo! Cosa vuoi cambiare?")}
     else if(/^nuova app/i.test(t)){cur.msgs.pop();save();newProject();return}
@@ -654,7 +729,11 @@ const DONE=[
   {n:"Le foto di Pietro",e:"📷",u:"https://claude.ai/artifact/3XPU117mjZyoAcuP1rxX6W",d:"Il sito con le foto di Pietro."},
   {n:"Passi Lombardi",e:"🥾",u:"https://passilombardi.github.io/",d:"La guida a voce per camminare, correre e pedalare in Lombardia."},
   {n:"HOME 3D DESIGN PM",e:"🏠",u:"https://passilombardi.github.io/home3d/",d:"Progetta la casa in 3D: pianta, muri e mobili."},
-  {n:"Crea App PM",e:"🧩",u:"https://passilombardi.github.io/creaapp/",d:"Questa app: progetta app nuove e cambia quelle fatte."}
+  {n:"Crea App PM",e:"🧩",u:"https://passilombardi.github.io/creaapp/",d:"Questa app: progetta app nuove e cambia quelle fatte."},
+  {n:"Potenza PM",e:"⚡",u:"https://passilombardi.github.io/potenzapm/",d:"L'app che dà la carica al telefono."},
+  {n:"Calciomania PM",e:"⚽",u:"https://passilombardi.github.io/calciomania/",d:"Il gioco dove sei il presidente della squadra di calcio."},
+  {n:"Calciomania 2",e:"🏆",u:"https://passilombardi.github.io/calciomania2/",d:"Calciomania in nero e oro."},
+  {n:"Cicche Company Snack",e:"🍿",u:"https://piemastro13-gif.github.io/cicche-snack/cliente/",d:"Gli snack da ordinare, con l'app per i clienti."}
 ];
 function modProject(it){
   const p={id:Date.now().toString(36),created:Date.now(),step:"mod",d:{feat:[],mod:it},msgs:[]};
@@ -666,12 +745,37 @@ function modProject(it){
 }
 function renderList(){
   const dl=$("#dlist");dl.innerHTML="";
-  DONE.forEach(it=>{const b=document.createElement("button");b.textContent=it.e+" "+it.n;b.title="Cambia "+it.n;
+  DONE.forEach(it=>{const b=document.createElement("button");b.innerHTML=`<em>${esc(it.e)}</em>`;b.append(it.n);b.title="Cambia "+it.n;
     b.onclick=()=>{$("#app").classList.remove("menu");modProject(it)};dl.appendChild(b)});
   const el=$("#plist");el.innerHTML="";
-  projects.forEach(p=>{const b=document.createElement("button");b.textContent=(p.d.icon?p.d.icon+" ":"")+title(p);if(p===cur)b.className="on";
-    b.onclick=()=>{cur=p;pscreen=null;$("#app").classList.remove("menu");renderAll()};el.appendChild(b)});
+  projects.forEach(p=>{const row=document.createElement("div");row.className="prow"+(p===cur?" on":"");
+    const b=document.createElement("button");b.className="pt";b.textContent=(p.d.icon?p.d.icon+" ":"")+title(p);
+    b.onclick=()=>{cur=p;pscreen=null;$("#app").classList.remove("menu");renderAll()};
+    const x=document.createElement("button");x.className="del";x.textContent="✕";x.title="Elimina";x.setAttribute("aria-label","Elimina "+title(p));
+    x.onclick=()=>delProject(p);row.append(b,x);el.appendChild(row)});
   $("#ttl").textContent=title(cur);
+  renderProg();
+}
+/* elimina un progetto, con «Annulla» per ripensarci */
+function delProject(p){
+  const i=projects.indexOf(p);if(i<0)return;
+  projects.splice(i,1);
+  if(p===cur){if(projects.length){cur=projects[0];pscreen=null}else{save();newProject();toastUndo(p,i,cur);return}}
+  save();renderAll();toastUndo(p,i,null);
+}
+function toastUndo(p,i,blank){
+  toast("Eliminata «"+title(p)+"».");
+  const t=$("#toast"),u=document.createElement("button");u.textContent="Annulla";
+  u.onclick=()=>{if(blank&&blank.msgs.length<=1&&projects.includes(blank))projects.splice(projects.indexOf(blank),1);
+    projects.splice(Math.min(i,projects.length),0,p);cur=p;pscreen=null;save();renderAll();t.hidden=true};
+  t.appendChild(u);
+}
+/* barra «Passo 3 di 8» per le domande guidate */
+const STEPS={idea:[1,"L'idea"],who:[2,"Per chi è"],type:[3,"Che tipo"],feat:[3,"Cosa fa"],color:[4,"I colori"],style:[5,"Lo stile"],account:[6,"La password"],name:[7,"Il nome"],icon:[8,"L'icona"]};
+function renderProg(){
+  const s=cur&&cur.mode!=="ai"&&!cur.d.mod&&!cur.d.edited&&STEPS[cur.step];
+  $("#prog").hidden=!s||(cur.step==="idea"&&cur.msgs.length<=1);
+  if(s){$("#progT").textContent="Passo "+s[0]+" di 8 · "+s[1];$("#progB").style.width=(s[0]/8*100)+"%"}
 }
 function fmt(t){
   const parts=esc(t).split(/\n\n/);
@@ -703,7 +807,7 @@ function renderChat(typing){
   else if(typing)el.insertAdjacentHTML("beforeend",`<div class="m-a"><div class="mark"></div><div class="txt typing"><span></span><span></span><span></span></div></div>`);
   el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openPrev(true));
   el.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyPrompt(b,b.closest(".final").querySelector("pre").textContent));
-  $(".hint").innerHTML=(hasAI()&&cur.mode==="ai"?'<span class="mode">Claude</span>':'<span class="mode">Gratis</span>')+"Tocca 🎤 per mandare un vocale. L'app vera la costruisce Claude quando gli incolli il testo finale.";
+  $(".hint").innerHTML=(hasAI()&&cur.mode==="ai"?'<span class="mode">Claude</span>':'<span class="mode">Gratis</span>')+(inClaude?"Scrivi l'idea: Claude ti disegna l'app e il sito.":"Tocca 🎤 per parlare invece di scrivere.");
   const ch=$("#chips");ch.innerHTML="";
   if(!typing)chipsFor(cur).forEach(c=>{const o=typeof c==="string"?{t:c}:c;const b=document.createElement("button");b.className="chip"+(o.main?" main":"");
     b.innerHTML=(o.sw?`<span class="sw" style="background:${o.sw}"></span>`:"")+esc(o.t);b.onclick=()=>send(o.t);ch.appendChild(b)});
@@ -881,7 +985,7 @@ function renderPrev(){
       ${d.feat.map((f,i)=>`<button class="ph-tile" data-s="${i}"><span class="e">${iconFor(f)}</span>${esc(f)}</button>`).join("")}</div></div>
       <div class="ph-nav"><span class="on"><i>🏠</i>Home</span><span><i>${iconFor(d.feat[1]||"")}</i>${esc((d.feat[1]||"Cerca").slice(0,10))}</span><span><i>⚙️</i>Opzioni</span></div>`;
   }
-  el.innerHTML=`<div class="phone" style="${vars(d)}"><div class="screen"><div class="notch"></div>${inner}</div></div>`;
+  el.innerHTML=`<div class="phone" style="${vars(d)}"><div class="screen${inner.includes("ph-head")?" hh":""}"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G · 100%</span></div>${inner}</div></div>`;
   el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=b.dataset.s;pscreen=s==="home"?null:+s;renderPrev()});
 }
 function slug(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"app"}
