@@ -108,13 +108,13 @@ function schermoHome(){
     const umaniNonPronti = L.online ? umani(d).filter((s) => s.uid !== mioId() && s.pronto !== d.giornata) : [];
     const ioPronto = L.online && me.pronto === d.giornata;
     let btn;
-    if (pr.length) btn = `<div class="problemi">${pr.map((p) => `<button class="problema" data-a="vai" data-v="${p.vai}" data-sub="${p.sub}" ${p.ruolo ? `data-ruolo="${p.ruolo}"` : ''}>${ic('avviso')} ${p.t}<span>›</span></button>`).join('')}</div>`;
+    if (pr.length) btn = `<div class="problemi">${pr.map((p) => `<button class="problema" data-a="vai" data-v="${p.vai}" data-sub="${p.sub}" ${p.ruolo ? `data-ruolo="${p.ruolo}"` : ''}>${ic('avviso')} ${p.t}<span>›</span></button>`).join('')}${pr.some((p) => p.rinforzi) ? `<button class="btn oro largo" data-a="rinforzi">${ic('fulmine')} Chiama i ragazzi della Primavera (gratis)</button>` : ''}</div>`;
     else if (ioPronto) btn = `<div class="attesa"><b>Sei pronto!</b><p>Aspettiamo ${umaniNonPronti.map((s) => esc(s.nome)).join(', ') || 'gli altri'}. La giornata parte da sola <span id="conto" data-t="${d.scad || 0}"></span>.</p><button class="btn sec" data-a="gioca">Controlla adesso</button></div>`;
     else if (L.online) btn = `<button class="btn-gioca ${_occupato ? 'occupato' : ''}" data-a="gioca">${ic('play')} ${umaniNonPronti.length ? 'SONO PRONTO' : 'GIOCA LA PARTITA'}</button>${umaniNonPronti.length ? `<p class="nota">Nel tuo girone ci sono altre persone vere: si gioca quando siete tutti pronti, o al massimo <span id="conto" data-t="${d.scad || 0}"></span>.</p>` : ''}`;
     else btn = `<div class="gioca-riga"><button class="btn-gioca" data-a="gioca">${ic('play')} GIOCA IN DIRETTA</button><button class="btn-sim" data-a="giocaVeloce" title="Simula senza guardare">${ic('cronometro')}<span>Simula</span></button></div>`;
     const avvF = forzaTot(pp.avv.forza || f);
     blocco = `
-      <div class="hm-top"><span>${T.nome} · ${esc(d.nome)}</span><span>Giornata ${pp.g + 1} di ${giornateTot(d.n)}</span></div>
+      <div class="hm-top"><span>${T.nome} · ${esc(d.nome)}</span><span class="hm-g">Giornata <b>${pp.g + 1}</b>/${giornateTot(d.n)}</span></div>
       <div class="hm-squadre">
         <div class="hm-t">${pp.casa ? mioStemma(70) : stemmaDi(pp.avv, 70)}<b>${esc(pp.casa ? S.club.nome : pp.avv.nome)}</b><small>${pp.casa ? pos + '° · ' + me.pt + ' pt' : posizioneDi(d, pp.avvI) + '° · ' + pp.avv.pt + ' pt'} ${pp.casa ? '' : tagTipo(pp.avv)}</small></div>
         <div class="hm-vs"><b>VS</b><small>${pp.casa ? 'In casa' : 'In trasferta'}</small></div>
@@ -485,7 +485,10 @@ function mostraRisultati(rep, dopo){
   const d = S.lega.dati, b = rep.bil, st = rep.st;
   const i0 = st ? st.noi : 0, mio = (k) => st[k][i0], loro = (k) => st[k][1 - i0];
   const riga = (n, a, c) => { const t = Math.max(1, a + c); return `<div class="ms-r"><b>${a}</b><div><small>${n}</small><span class="ms-b"><i style="width:${a / t * 100}%;background:${S.club.c1}"></i><i style="width:${c / t * 100}%;background:${rep.avv.c1}"></i></span></div><b>${c}</b></div>`; };
-  foglio(`<h2>${rep.esito === 'V' ? 'Vittoria!' : rep.esito === 'N' ? 'Pareggio' : 'Sconfitta'}</h2>${cartaRisultato(rep)}
+  const FRASI = { V: ['Che partita! I tifosi cantano ancora.', 'Tre punti meritati, bravissimi!', 'Lo spogliatoio è una festa!'], N: ['Un punto che fa classifica.', 'Partita combattuta fino alla fine.', 'Né vinti né vincitori: la prossima è nostra!'], P: ['Testa alta: si riparte subito.', 'Capita anche ai campioni. Rialziamoci!', 'Oggi è andata male, la prossima andrà meglio.'] };
+  const fr = (FRASI[rep.esito] || FRASI.N)[Math.floor(Math.random() * 3)];
+  if (rep.esito === 'V') setTimeout(() => { try { coriandoli([S.club.c1, S.club.c2, '#d4af37', '#fff'], 120); } catch (e) {} }, 250);
+  foglio(`<div class="esito-${rep.esito === 'V' ? 'v' : rep.esito === 'N' ? 'n' : 's'}"><h2>${rep.esito === 'V' ? 'Vittoria!' : rep.esito === 'N' ? 'Pareggio' : 'Sconfitta'}</h2>${rep.esito === 'V' ? '<div class="esito-stelle">⭐⭐⭐</div>' : ''}<p class="esito-frase">${fr}</p></div>${cartaRisultato(rep)}
   ${rep.motm ? `<div class="motm">${ic('stella')} Migliore in campo: <b>${esc(rep.motm)}</b></div>` : ''}
   <div class="m-stat">${riga('Possesso %', rep.pos, 100 - rep.pos)}${riga('Tiri', rep.tiri, rep.tiriAvv)}${st ? riga('Tiri in porta', mio('porta'), loro('porta')) + riga('Calci d’angolo', mio('corner'), loro('corner')) + riga('Falli', mio('falli'), loro('falli')) + riga('Gialli', mio('amm'), loro('amm')) + riga('Rossi', mio('esp'), loro('esp')) : ''}</div>
   ${(rep.voti || []).length ? `<h3>Pagelle</h3><div class="pagelle">${rep.voti.map((x) => `<div><span class="ruolo r${x.r}">${x.r}</span><span>${esc(x.n)}</span><b class="voto ${x.v >= 7 ? 'su' : x.v < 6 ? 'giu' : ''}">${x.v}</b></div>`).join('')}</div>` : ''}
