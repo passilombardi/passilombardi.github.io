@@ -4,9 +4,10 @@
 <style>
 /* Layout: mappa topografica sempre visibile; sotto (telefono) o a destra (computer) le schermate dell'app: Home → Percorso → In cammino */
 :root{--carta:#eef0e6;--terra:#d9dccb;--inchiostro:#1d2a24;--tenue:#5d6b63;--lago:#7fb3c9;--percorso:#c2410c;--tu:#0f766e;--pannello:#fbfcf7;--linea:#c9cdbd;--accento:#0f766e;--su-accento:#ffffff;--scheda:#f3f5ec;
+ --lago-bordo:#5f9bb5;--fiume:#8cbdd2;--monte:rgba(92,118,76,.42);--confine:#7d8a78;--ombra:0 1px 2px rgba(20,40,30,.06),0 4px 14px rgba(20,40,30,.07);
  --f-titolo:'Bricolage Grotesque',system-ui,sans-serif;--f-testo:'Atkinson Hyperlegible',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--carta:#151d19;--terra:#1e2823;--inchiostro:#e7eee9;--tenue:#9aaba1;--lago:#2f5f73;--percorso:#fb923c;--tu:#2dd4bf;--pannello:#1a231f;--linea:#2e3b34;--accento:#2dd4bf;--su-accento:#062520;--scheda:#212c27;color-scheme:dark}}
-:root[data-theme="dark"]{--carta:#151d19;--terra:#1e2823;--inchiostro:#e7eee9;--tenue:#9aaba1;--lago:#2f5f73;--percorso:#fb923c;--tu:#2dd4bf;--pannello:#1a231f;--linea:#2e3b34;--accento:#2dd4bf;--su-accento:#062520;--scheda:#212c27;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--carta:#151d19;--terra:#1e2823;--inchiostro:#e7eee9;--tenue:#9aaba1;--lago:#2f5f73;--percorso:#fb923c;--tu:#2dd4bf;--pannello:#1a231f;--linea:#2e3b34;--accento:#2dd4bf;--su-accento:#062520;--scheda:#212c27;--lago-bordo:#3f7890;--fiume:#2f5f73;--monte:rgba(150,180,140,.14);--confine:#55665c;--ombra:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{--carta:#151d19;--terra:#1e2823;--inchiostro:#e7eee9;--tenue:#9aaba1;--lago:#2f5f73;--percorso:#fb923c;--tu:#2dd4bf;--pannello:#1a231f;--linea:#2e3b34;--accento:#2dd4bf;--su-accento:#062520;--scheda:#212c27;--lago-bordo:#3f7890;--fiume:#2f5f73;--monte:rgba(150,180,140,.14);--confine:#55665c;--ombra:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);color-scheme:dark}
 html,body{height:100%}
 body{background:var(--carta);color:var(--inchiostro);font:16px/1.45 var(--f-testo);overflow:hidden}
 #app{height:100%;display:grid;grid-template-rows:38% 62%}
@@ -136,11 +137,29 @@ input.testo,textarea{padding:9px;border-radius:10px;border:1px solid var(--linea
 .grande-dove small{opacity:.9;font-size:14px}
 .sezione{display:flex;flex-direction:column;gap:8px}
 .qui .dirvia{font-size:14px;color:var(--tenue)}
+/* rifinitura grafica */
+.marchio{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:14px;box-shadow:var(--ombra);background:color-mix(in srgb,var(--pannello) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.marchio img{width:34px;height:34px;border-radius:9px;display:block}
+.zoom button{box-shadow:var(--ombra);transition:transform .12s}
+.zoom button:active{transform:scale(.92)}
+.scala,.attrib{box-shadow:var(--ombra)}
+.card,.tile,.sugg button{box-shadow:var(--ombra);transition:transform .12s,border-color .15s,box-shadow .15s}
+.card:active,.tile:active,.grande-dove:active,.btn:active,.chips button:active{transform:scale(.98)}
+@media (hover:hover){.card:hover,.tile:hover{border-color:var(--accento)}}
+.tile .e{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--pannello);font-size:26px;margin-bottom:4px}
+.grande-dove{background:linear-gradient(135deg,var(--accento),color-mix(in srgb,var(--accento) 70%,#064e3b));box-shadow:0 8px 24px color-mix(in srgb,var(--accento) 30%,transparent)}
+.grande-dove .e{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font-size:30px}
+.btn.primo{box-shadow:0 4px 14px color-mix(in srgb,var(--accento) 28%,transparent)}
+.player{box-shadow:var(--ombra)}
+nav.tab button span{width:44px;height:28px;border-radius:999px;display:grid;place-items:center;transition:background .15s}
+nav.tab button[aria-current="page"] span{background:color-mix(in srgb,var(--accento) 16%,transparent)}
+.ciao h1{background:linear-gradient(90deg,var(--inchiostro),var(--accento));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
 <div id="app">
  <div id="mappa"><canvas id="cv" aria-label="Mappa della Lombardia"></canvas>
-  <div class="marchio">Passi Lombardi<small>la guida che ti racconta la strada</small></div>
+  <div class="marchio"><img src="icona-192.png" alt="" onerror="this.remove()"><span>Passi Lombardi<small>la guida che ti racconta la strada</small></span></div>
   <div class="zoom"><button id="zin" aria-label="Avvicina">+</button><button id="zout" aria-label="Allontana">−</button><button id="segui" aria-label="Centra su di te">◎</button></div>
   <div class="scala" id="scala">1 km</div><div class="attrib" id="attrib">© OpenStreetMap</div>
  </div>
